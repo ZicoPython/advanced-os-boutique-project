@@ -16,14 +16,18 @@ Status key: `[x]` verified complete, `[ ]` outstanding, `[~]` planned/design doc
 
 ## B. Boutique API and database
 
-- [ ] FastAPI REST API with product catalog, categories, order processing, inventory and search.
-- [ ] GET/POST/PUT/DELETE for `/products`, `/categories`, `/orders`, and `/search?q=` as applicable to resource/search semantics.
-- [ ] Separate PostgreSQL or MySQL container; schema and transaction behavior documented.
-- [ ] OpenAPI specification and Swagger UI.
-- [ ] `.http` request collection.
-- [ ] Automated unit/API tests and coverage report.
-- [ ] Swagger/OpenAPI screenshots, schema diagram, successful API results and test/coverage evidence.
-- [~] Add minimal authentication and cart operations to support Login -> Browse -> Add to Cart -> Checkout; document added endpoints.
+- [x] FastAPI REST API with product catalog, categories, order processing, inventory and search; resource routes include GET/POST/PUT/DELETE where suitable, and `GET /search?q=`.
+- [x] MySQL 8.0 runs in a separate Docker container from FastAPI; SQLAlchemy ORM, Alembic migrations and PyMySQL (`mysql+pymysql`) configured; no PostgreSQL-specific dependency/configuration.
+- [x] Compose declares separate FastAPI and MySQL services, MySQL named-volume persistence and a health check; API waits on `service_healthy` (startup verified).
+- [x] Safe placeholder-only `.env.example` is provided and `.gitignore` protects local `.env` files.
+- [x] FastAPI reads database settings from `.env` variables and creates a `mysql+pymysql` SQLAlchemy URL without hard-coded credentials.
+- [x] MySQL 8.0 integration tests cover Alembic migration, API behavior and transactional checkout; test database is a separate disposable service.
+- [x] OpenAPI specification and Swagger UI; generated specification is saved as `docs/openapi.json`.
+- [x] `.http` request collection prepared.
+- [x] Automated API tests and coverage report (21 tests passed; 97.7% line coverage with customer/admin authorization coverage).
+- [~] Swagger/OpenAPI screenshots and successful API call screenshots remain pending; schema diagram is documented in `docs/DATABASE_SCHEMA.md`; test results are in `docs/API_TEST_RESULTS.md` and Cobertura coverage in `reports/api-coverage.xml`.
+- [x] Add minimal authentication and cart operations to support Login -> Browse -> Add to Cart -> Checkout; verified in MySQL-backed tests.
+- [x] Customer/admin roles, environment-based administrator bootstrap, hashed admin password, admin-only catalog writes and admin order listing; verified with role-based integration tests and live admin login.
 
 ## C. OpenTelemetry, pipeline and dashboards
 
@@ -36,8 +40,8 @@ Status key: `[x]` verified complete, `[ ]` outstanding, `[~]` planned/design doc
 
 ## D. Container image and registry
 
-- [ ] Multi-stage Dockerfile, non-root user, HEALTHCHECK and `.dockerignore`.
-- [ ] Docker Compose files; verify service communication and health.
+- [x] Multi-stage Dockerfile, non-root user, HEALTHCHECK and `.dockerignore`; runtime image built and API health verified.
+- [x] Docker Compose API/MySQL and isolated test services; service health and API startup verified.
 - [ ] Semantic version plus `latest` tag.
 - [ ] Docker Scout scan report and findings addressed/documented before publication.
 - [ ] Public Docker Hub repo, image URL, tags/history and README evidence.
@@ -96,6 +100,19 @@ Status key: `[x]` verified complete, `[ ]` outstanding, `[~]` planned/design doc
 - [ ] GitHub public repository state and link verified; publish only with explicit approval.
 - [ ] Docker Hub publication and image URLs verified; publish only with explicit approval.
 - [ ] Final report and artifacts reviewed against every checklist item.
+
+## K. Environment and hardware feasibility
+
+- [x] Exact host CPU model, core/logical processor counts, total/available RAM and C: free space recorded.
+- [x] Docker Desktop client and server versions verified; Compose availability confirmed.
+- [x] WSL version/default WSL2 configuration checked; no Ubuntu WSL distribution found.
+- [x] VirtualBox version and host virtualization capabilities inspected; existing `mint` VM metadata read without starting or changing it.
+- [x] Hardware and VM resource feasibility analysis documented in `docs/HARDWARE_FEASIBILITY.md`.
+- [x] Environment setup and software installation guide prepared in `docs/ENVIRONMENT_SETUP.md`.
+- [ ] Resolve the Windows guest disk size (20 GB assignment vs current 64 GB Windows 11 VM minimum) with the lecturer.
+- [ ] Confirm the approved Windows guest edition and nested Docker Desktop VM platform with the lecturer.
+- [ ] Confirm host with enough RAM and nested virtualization for simultaneous resilience testing, or obtain an approved alternative method.
+- [ ] Obtain explicit approval before installing software, changing Windows/firmware settings, changing Docker configuration or creating VMs.
 
 ## Evidence index to fill during implementation
 

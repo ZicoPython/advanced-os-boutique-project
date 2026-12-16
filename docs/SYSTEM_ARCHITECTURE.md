@@ -8,7 +8,8 @@ The same versioned FastAPI image and Compose definition will be deployed to a Li
 flowchart LR
   Client[HTTP client / .http collection] --> API[FastAPI Boutique API]
   K6[k6 runner] --> API
-  API --> DB[(PostgreSQL container)]
+  API --> DB[(MySQL 8.0 container)]
+  DB -. service_healthy gates API startup .-> API
   API -. OTLP metrics, traces, logs .-> COL[OpenTelemetry Collector]
   COL --> PROM[Prometheus]
   COL --> TEMPO[Tempo]
@@ -22,15 +23,16 @@ flowchart LR
   MINIO --- VM2
 ```
 
-The API and database are separate containers. The diagram shows the logical common deployment; actual service placement and whether telemetry is per-VM or centralized will be fixed after VM capacity and network constraints are confirmed. For a valid OS comparison, use identical application, data, image, configuration, traffic profile and telemetry settings wherever possible, and record unavoidable OS-specific changes.
+The API and database are separate containers. The root `compose.yaml` declares both services, maps application settings into the API, and makes the API depend on MySQL with `condition: service_healthy`. The API runs Alembic migrations before Uvicorn starts. A separate opt-in test profile has an isolated, temporary MySQL database. The diagram shows the target logical deployment; actual VM placement and telemetry topology belong to later stages.
 
 ## Application responsibilities
 
 - **FastAPI:** versioned REST API, input validation, generated OpenAPI/Swagger UI, authentication for the demonstration workflow, product browsing/search, cart operations, checkout/order creation and inventory adjustment.
-- **SQLAlchemy + PostgreSQL:** relational persistence, constraints and transactional order/inventory updates. Proposed core entities: Category, Product, User (minimal demo account), Cart, CartItem, Order, OrderItem, and Inventory (or inventory quantity on Product, finalized at schema design).
+- **SQLAlchemy + MySQL 8.0:** relational persistence, constraints and transactional order/inventory updates. Use Alembic for schema migrations and PyMySQL through SQLAlchemy's `mysql+pymysql` dialect. Core entities: Category, Product, User, CartItem, Order and OrderItem; current stock is stored on Product.
+- Build the connection with SQLAlchemy `URL.create("mysql+pymysql", ...)` from `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_HOST` and `DB_PORT` settings, supplied by Compose from the MySQL variables in local `.env`. This safely handles URL-reserved characters without committing a connection URL.
 - **k6:** repeatable login -> browse products -> add to cart -> checkout flow, plus ramping, soak and spike scenarios. Destructive order creation must use prepared test data or cleanup between runs.
 - **OpenTelemetry Collector:** receive OTLP signals and route them to the selected backends. Prometheus stores metrics, Tempo traces, Loki logs; Grafana links dashboards and trace-to-log context.
-- **Docker Compose:** reproducible API, database, and observability services, with environment variables, health checks and persistent storage where appropriate.
+- **Docker Compose:** API and MySQL run in separate services. Store MySQL data in the `mysql_data` named volume mounted at `/var/lib/mysql`; MySQL has a `mysqladmin ping` health check and the API depends on `service_healthy`. Local settings come from `.env`; only placeholders are provided in `.env.example`.
 
 ## VM and test topology
 
@@ -40,13 +42,13 @@ flowchart TB
     subgraph L[Linux VM - 2 vCPU / 4 GB / 20 GB]
       LD[Docker Engine]
       LA[API image + Compose]
-      LDB[(PostgreSQL)]
+      LDB[(MySQL 8.0)]
       LD --> LA --> LDB
     end
     subgraph W[Windows VM - 2 vCPU / 4 GB / 20 GB]
       WD[Docker Desktop + WSL2]
       WA[Same API image + Compose]
-      WDB[(PostgreSQL)]
+      WDB[(MySQL 8.0)]
       WD --> WA --> WDB
     end
     K[k6 runner] --> LA
@@ -62,6 +64,7 @@ The second diagram is a planned topology, not evidence of an existing network. B
 ## Security and operations
 
 - Use `.env.example` with placeholders and a local ignored `.env`; no committed passwords or tokens.
+- Use only the MySQL 8.0 image and PyMySQL/SQLAlchemy configuration; do not add PostgreSQL drivers, images, service names or dialect URLs.
 - Run the API as a non-root user in a multi-stage image. Add a health check and narrow container port exposure.
 - Keep database and MinIO credentials local and distinct; avoid real personal data.
 - Pin versions for reproducibility and scan the image with Docker Scout before any publication.

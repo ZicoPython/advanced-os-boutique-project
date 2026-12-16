@@ -5,24 +5,24 @@
 | Area | Software | Purpose/status |
 |---|---|---|
 | Host version control | Git | Installed and available. Local commits are planned; no push without approval. |
-| Host container tooling | Docker Desktop for Windows, including WSL2 backend | Docker CLI 29.9.2 is present, but its engine is not running/available in this inspection. WSL is present but its status could not be read due access denial. |
+| Host container tooling | Docker Desktop for Windows, including WSL2 backend | Docker Desktop 4.97.0 is running; client/server Engine 29.9.2 verified. Compose 5.6.1 and Scout 1.27.0 are present. WSL reports default version 2; no Ubuntu distro is installed. |
 | Linux VM | Supported Linux distribution, Docker Engine, Docker Compose plugin | Required by assignment; not verified/installed in the workspace. |
 | Windows VM | Windows edition supporting the required Docker Desktop + WSL2 backend; Docker Desktop | Required by assignment; VM and guest setup not verified. |
-| Virtualization | Hyper-V, VMware Workstation, or VirtualBox (choose after compatibility/capacity check) | No VMware/VirtualBox CLI was found. Hypervisor and firmware virtualization status could not be queried. |
-| API | Python, FastAPI, Uvicorn, SQLAlchemy, PostgreSQL driver and migration tool (proposed Alembic) | Implement in a later approved stage; not installed as project dependencies yet. |
-| Database | PostgreSQL container | Proposed database choice; separate from the API container. |
+| Virtualization | Approved nested-capable platform for both guests | VirtualBox 7.2.22 is installed but reports nested hardware virtualization unavailable. Host is Windows 11 Home Single Language, so the Hyper-V role cannot be installed. VMware Workstation was not found. |
+| API | Python, FastAPI, Uvicorn, SQLAlchemy, Alembic, PyMySQL | Selected ORM/migration/driver stack for MySQL 8.0; no Python runtime is registered (`py -0p` reports none), so install in a later approved stage. |
+| Database | MySQL 8.0 container | Selected database; separate from the FastAPI container. Use a named data volume and health check; API startup waits for database health. |
 | Tests/API examples | Pytest, coverage plugin, `.http`-capable editor/client | Required evidence; not yet created. |
 | Observability | OpenTelemetry SDK/auto-instrumentation, Collector, Prometheus, Grafana, Tempo, Loki | Proposed self-hosted stack; versions/capacity to finalize during implementation. |
-| Performance | k6 | Required for ramp, >=30-minute soak, spike and telemetry comparison scenarios; not verified installed. |
-| Resilience evidence | Wireshark | Required to analyze lab packets; not verified installed. |
+| Performance | k6 | Required for ramp, >=30-minute soak, spike and telemetry comparison scenarios; executable not found on PATH. |
+| Resilience evidence | Wireshark | Required to analyze lab packets; Wireshark and `tshark` executables not found on PATH. |
 | Object storage | Self-hosted MinIO container | Required lab target; never use a public MinIO service for resilience experiments. |
 | Security scan / publication | Docker Scout, Docker Hub account; public GitHub repository | Scan and publication deliverables. Account access is not verified; do not publish until specifically approved. |
 
 ## Hardware and virtualization checks
 
-Assignment VM specification is **2 vCPU, 4 GB RAM and 20 GB SSD per VM**. Two VMs therefore need at least 4 assigned vCPU and 8 GB guest memory in total, in addition to Windows host, Docker Desktop/WSL2, k6 and observability overhead. This is only the sum of guest allocations, not a claim that a host with exactly those resources is sufficient.
+Assignment VM specification is **2 vCPU, 4 GB RAM and 20 GB SSD per VM**. Two VMs therefore need at least 4 assigned vCPU and 8 GB guest memory before Windows host, k6 and observability overhead. Current inventory reports 8 cores/12 logical processors, 16,107 MB physical RAM, about 3.2-3.7 GB available at inspection and 301.8 GB free disk. VirtualBox reports nested hardware virtualization unavailable. Windows 11 VM minimum disk is 64 GB, so the assignment's 20 GB Windows disk target needs lecturer clarification.
 
-The current environment prevented querying physical RAM, CPU count, free disk, firmware virtualization, Hyper-V and VM inventory. Before VM setup, check:
+Before VM setup, confirm these details on the physical machine and with the device administrator:
 
 - Host RAM and free SSD capacity with room beyond two 20 GB virtual disks and container images/volumes.
 - CPU virtualization features enabled in firmware and hypervisor compatibility.
@@ -39,4 +39,4 @@ The current environment prevented querying physical RAM, CPU count, free disk, f
 
 ## Known inspection result
 
-The host exposes Docker CLI and WSL commands, but Docker Engine access failed because the Docker Desktop Linux engine pipe was not found. WSL commands returned `Wsl/E_ACCESSDENIED`, and Windows CIM inventory was denied by the environment. These are inspection limitations; they do not establish whether the host itself lacks the underlying features. Re-check interactively before selecting the VM plan.
+The elevated read-only check verified Docker Desktop's client and server plus Compose. The restricted shell could not access the Docker named pipe. WSL is version 3.0.5, defaults to WSL2, and has no Ubuntu distribution; Docker's server reports a WSL2 kernel. VirtualBox 7.2.22 is installed, but nested hardware virtualization is unavailable in its current host configuration. Read [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) and [HARDWARE_FEASIBILITY.md](HARDWARE_FEASIBILITY.md) for details and outstanding choices.

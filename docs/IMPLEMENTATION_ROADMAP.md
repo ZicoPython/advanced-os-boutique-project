@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
-Work proceeds stage by stage. The present stage is planning only. For each later major stage, review its concrete plan and ask the student before proceeding. Small fixes within an approved stage do not need separate approval. Any push or publication always needs explicit approval.
+Work proceeds stage by stage. Planning and host assessment are complete. The student approved Task 1 (Boutique Web API), covering API/database implementation, local Compose packaging and MySQL-backed automated tests. Later VM, observability, measurement, resilience and publication stages still require approval. Any push or publication always needs explicit approval.
 
-## Stage 0 - Assignment analysis and project setup (current)
+## Stage 0 - Assignment analysis and project setup (complete)
 
 - Extract all assignment and report requirements.
 - Establish permanent repository instructions and project directories.
@@ -10,26 +10,28 @@ Work proceeds stage by stage. The present stage is planning only. For each later
 - Confirm host/VM feasibility before selecting VM software.
 - Exit: planning documents reviewed by student; open facts recorded.
 
-## Stage 1 - Confirm host and finalize design (approval needed)
+## Stage 1 - Confirm host and finalize design (environment assessed; open VM risks remain)
 
 - Check host CPU/RAM/disk, firmware virtualization, Windows edition/features, WSL2, Docker Desktop engine and VM software access.
 - Choose the Linux distribution/build and Windows VM build; verify the assigned 2 vCPU/4 GB/20 GB allocation is feasible.
 - Freeze endpoint semantics, login/cart design, schema, Compose service set, telemetry signal routing and lab isolation plan.
-- Exit: feasible VM plan and reviewed API/architecture specifications.
+- Exit: API/database design is documented. VM host feasibility remains limited; see hardware assessment.
 
-## Stage 2 - API and database (approval needed)
+## Stage 2 - Boutique Web API (Task 1 complete)
 
-- Build modular FastAPI application with SQLAlchemy/PostgreSQL, migrations, validation and safe configuration.
+- Build modular FastAPI application with MySQL 8.0 in its own container, SQLAlchemy ORM, Alembic migrations, PyMySQL (`mysql+pymysql`), validation and safe environment-based configuration.
+- Use the prepared `.env.example` and `.gitignore` protection for `.env`; extend the prepared root Compose MySQL service with the API service and `depends_on: condition: service_healthy` when the API container exists.
 - Implement catalog, categories, search, orders and inventory; add minimal authentication/cart operations required by the k6 workflow.
 - Generate OpenAPI and `.http` examples; write unit/API tests and coverage output.
-- Exit: locally repeatable API/database startup and tests with schema evidence.
+- Add unit and integration tests for MySQL 8.0, migration upgrades, transactional order/inventory behavior, database-dependent API behavior and persistent data across container restarts; use a disposable MySQL test database.
+- Exit: documented locally repeatable API/MySQL startup, passing MySQL-backed tests, coverage output, schema and migration evidence.
 
-## Stage 3 - Container packaging and local Compose (approval needed)
+## Stage 3 - Container packaging and local Compose (Task 1 local packaging complete)
 
-- Add multi-stage non-root API image, health check, `.dockerignore`, Compose and `.env.example`.
-- Confirm container networking, persistent DB storage, startup ordering and health checks.
-- Run Docker Scout; fix or document findings before any proposed publication.
-- Exit: reproducible local stack and reviewable image-scan report.
+- Add multi-stage non-root API image, health check and `.dockerignore`; integrate it with the existing MySQL 8.0 Compose service.
+- Confirm container networking, named-volume database persistence, API startup ordering on MySQL health, and health checks.
+- Run Docker Scout and review findings before a proposed publication; publication itself remains approval-gated.
+- Exit: reproducible local stack and verified service health. Image scan remains before any future publication.
 
 ## Stage 4 - Observability (approval needed)
 

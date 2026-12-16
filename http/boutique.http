@@ -1,0 +1,132 @@
+@baseUrl = http://localhost:8000
+
+### Liveness
+GET {{baseUrl}}/health
+
+### Register the demo user (run once per test DB)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "shopper@example.com",
+  "password": "demo-password-123"
+}
+
+### Login; use the returned access_token as @token below
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "shopper@example.com",
+  "password": "demo-password-123"
+}
+
+### Set the token from the login response before protected requests
+@token = paste-access-token-here
+
+### Create a category
+POST {{baseUrl}}/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Accessories",
+  "description": "Demo products"
+}
+
+### List categories
+GET {{baseUrl}}/categories
+
+### Get a category (replace ID)
+GET {{baseUrl}}/categories/1
+
+### Update a category (replace ID)
+PUT {{baseUrl}}/categories/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Accessories",
+  "description": "Updated demo category"
+}
+
+### Create a product (replace category_id with the returned ID)
+POST {{baseUrl}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Canvas Tote",
+  "description": "Reusable tote bag",
+  "price": "18.50",
+  "inventory": 20,
+  "category_id": 1
+}
+
+### Browse and search
+GET {{baseUrl}}/products
+
+### Get one product (replace ID)
+GET {{baseUrl}}/products/1
+
+### Update a product (replace ID and category_id)
+PUT {{baseUrl}}/products/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Canvas Tote",
+  "description": "Updated reusable tote bag",
+  "price": "19.50",
+  "inventory": 20,
+  "category_id": 1
+}
+
+### Search products by name or description
+GET {{baseUrl}}/search?q=tote
+
+### Add two units to the current user's cart (replace product_id)
+POST {{baseUrl}}/cart/items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "product_id": 1,
+  "quantity": 2
+}
+
+### Inspect cart
+GET {{baseUrl}}/cart
+Authorization: Bearer {{token}}
+
+### Remove a cart line (replace item ID)
+DELETE {{baseUrl}}/cart/items/1
+Authorization: Bearer {{token}}
+
+### Checkout; saves an order and reduces inventory in one transaction
+POST {{baseUrl}}/orders
+Authorization: Bearer {{token}}
+
+### List this user's orders
+GET {{baseUrl}}/orders
+Authorization: Bearer {{token}}
+
+### Retrieve one order (replace ID)
+GET {{baseUrl}}/orders/1
+Authorization: Bearer {{token}}
+
+### Cancel a placed order (replace ID)
+PUT {{baseUrl}}/orders/1?status=cancelled
+Authorization: Bearer {{token}}
+
+### Delete an order (replace ID)
+DELETE {{baseUrl}}/orders/1
+Authorization: Bearer {{token}}
+
+### Delete a product (replace ID)
+DELETE {{baseUrl}}/products/1
+Authorization: Bearer {{token}}
+
+### Delete a category (replace ID; only after its products are removed)
+DELETE {{baseUrl}}/categories/1
+Authorization: Bearer {{token}}
