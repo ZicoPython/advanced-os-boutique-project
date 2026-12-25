@@ -5,12 +5,14 @@ from sqlalchemy.orm import Session
 from src.app.api.dependencies import administrator
 from src.app.db.session import get_db
 from src.app.models.entities import Category, Product
+from src.app.observability.telemetry import operation_span
 from src.app.schemas.api import CategoryIn, CategoryOut, ProductIn, ProductOut
 
 router = APIRouter(tags=["catalog"])
 
 
 @router.get("/categories", response_model=list[CategoryOut])
+@operation_span("categories.list")
 def list_categories(db: Session = Depends(get_db)):
     return db.scalars(select(Category).order_by(Category.id)).all()
 
@@ -52,6 +54,7 @@ def delete_category(category_id: int, db: Session = Depends(get_db), _user=Depen
 
 
 @router.get("/products", response_model=list[ProductOut])
+@operation_span("products.list")
 def list_products(category_id: int | None = None, db: Session = Depends(get_db)):
     query = select(Product).order_by(Product.id)
     if category_id is not None: query = query.where(Product.category_id == category_id)
@@ -95,6 +98,7 @@ def delete_product(product_id: int, db: Session = Depends(get_db), _user=Depends
 
 
 @router.get("/search", response_model=list[ProductOut])
+@operation_span("search.products")
 def search_products(q: str = Query(min_length=1, max_length=120), db: Session = Depends(get_db)):
     pattern = f"%{q}%"
     return db.scalars(select(Product).where(or_(Product.name.ilike(pattern), Product.description.ilike(pattern))).order_by(Product.id)).all()

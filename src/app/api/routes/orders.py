@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, selectinload
 from src.app.api.dependencies import administrator, current_user
 from src.app.db.session import get_db
 from src.app.models.entities import CartItem, Order, OrderItem, Product, User
+from src.app.observability.telemetry import operation_span
 from src.app.schemas.api import OrderOut
 
 router = APIRouter(prefix="/orders", tags=["orders"])
@@ -28,6 +29,7 @@ def owned_order(db: Session, order_id: int, user_id: int, *, lock: bool = False)
 
 
 @router.post("", response_model=OrderOut, status_code=201)
+@operation_span("orders.checkout")
 def checkout(user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Place a cart order and decrement stock in one database transaction."""
     try:

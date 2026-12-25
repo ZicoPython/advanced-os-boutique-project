@@ -31,12 +31,12 @@ Status key: `[x]` verified complete, `[ ]` outstanding, `[~]` planned/design doc
 
 ## C. OpenTelemetry, pipeline and dashboards
 
-- [ ] OTel SDK and auto-instrumentation for metrics, traces and logs.
-- [ ] Manual spans for Products, Categories, Orders and Search operations.
-- [ ] Collector pipeline routes telemetry to Prometheus (metrics), Jaeger/Tempo (traces), Loki (logs).
-- [ ] Grafana dashboards integrate signals and trace-to-log correlation.
-- [ ] Config files and real screenshots for Grafana, Prometheus, trace backend and Loki.
-- [ ] Demonstrate trace-to-log correlation for a real sample request.
+- [x] OTel SDK instrumentation for HTTP and database metrics and traces, with structured correlated logs.
+- [x] Manual spans for Products, Categories, Orders and Search operations.
+- [x] Collector pipelines route metrics to Prometheus, traces to Tempo and logs to Loki.
+- [x] Grafana data sources and dashboard provisioned; all three data sources queried successfully.
+- [~] Configuration files exist; real screenshots for Grafana, Prometheus, Tempo and Loki remain pending.
+- [x] Demonstrated matching trace and log IDs for a sample request. See `docs/TASK2_ACCEPTANCE_REPORT.md`.
 
 ## D. Container image and registry
 

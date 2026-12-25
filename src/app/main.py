@@ -4,16 +4,23 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from src.app.api.routes import accounts, catalog, orders
-from src.app.db.session import SessionLocal, get_db
+from src.app.db.session import SessionLocal, engine, get_db
 from src.app.core.config import settings
 from src.app.services.admin_bootstrap import ensure_admin
+from src.app.observability.telemetry import RequestTelemetry, Telemetry
+
+telemetry = Telemetry()
+telemetry.instrument_database(engine)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     if settings.admin_email:
         with SessionLocal() as db:
             ensure_admin(db, settings.admin_email, settings.admin_password)
-    yield
+    try:
+        yield
+    finally:
+        telemetry.shutdown()
 
 
 app = FastAPI(
@@ -22,6 +29,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+app.add_middleware(RequestTelemetry, telemetry=telemetry)
 app.include_router(accounts.router)
 app.include_router(catalog.router)
 app.include_router(orders.router)

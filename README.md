@@ -48,4 +48,12 @@ Cart and authentication routes support the assignment's later Login -> Browse ->
 - `tests/` - tests against MySQL 8.0, with isolated test DB safeguards.
 - `infra/` and `docs/` - infrastructure and project documentation.
 
-See [environment setup](docs/ENVIRONMENT_SETUP.md), [schema](docs/DATABASE_SCHEMA.md), [system architecture](docs/SYSTEM_ARCHITECTURE.md), and [deliverables checklist](docs/DELIVERABLES_CHECKLIST.md). This API stage does not include VM or observability configuration.
+See [environment setup](docs/ENVIRONMENT_SETUP.md), [schema](docs/DATABASE_SCHEMA.md), [system architecture](docs/SYSTEM_ARCHITECTURE.md), and [deliverables checklist](docs/DELIVERABLES_CHECKLIST.md).
+
+## Task 2 observability
+
+Use the optional Compose override to start OpenTelemetry, Prometheus, Tempo,
+Loki and Grafana. The base Compose configuration still runs without telemetry.
+See the [setup and exploration guide](docs/TASK2_OBSERVABILITY_GUIDE.md) and
+[verification report](docs/TASK2_ACCEPTANCE_REPORT.md). VM deployment remains
+pending.

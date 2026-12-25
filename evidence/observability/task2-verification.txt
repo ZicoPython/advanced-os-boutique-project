@@ -1,0 +1,28 @@
+Local clock: 2026-12-25T14:44:51.2752348+00:00
+Branch: feature/task-2-observability
+Baseline revision: 2fa9a3d95411de74f683cbc7799db5cc30c1023c (Task 2 changes uncommitted)
+Command: py -3.14 infra/observability/verify.py
+API /products: HTTP 200
+API /categories: HTTP 200
+API /search: HTTP 200
+Missing product: HTTP 404
+Prometheus HTTP and database metrics: present
+Loki structured request log: present
+Tempo trace with MySQL span matches Loki trace ID: 09c1faaa5b95d54a33e9b9188be39f3b
+Command: docker compose -f compose.yaml -f compose.observability.yaml ps
+SERVICE          STATUS
+api              Up 28 seconds (healthy)
+grafana          Up 6 minutes
+loki             Up 10 minutes
+mysql            Up 13 minutes (healthy)
+otel-collector   Up 8 minutes
+prometheus       Up 9 minutes
+tempo            Up 10 minutes
+Container memory at capture
+advanced-os-boutique-project-api-1 69.36MiB / 7.622GiB
+advanced-os-boutique-project-grafana-1 69.86MiB / 7.622GiB
+advanced-os-boutique-project-otel-collector-1 41.19MiB / 7.622GiB
+advanced-os-boutique-project-prometheus-1 22.86MiB / 7.622GiB
+advanced-os-boutique-project-loki-1 62.61MiB / 7.622GiB
+advanced-os-boutique-project-tempo-1 54.45MiB / 7.622GiB
+advanced-os-boutique-project-mysql-1 423MiB / 7.622GiB
